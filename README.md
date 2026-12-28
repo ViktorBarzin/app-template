@@ -13,6 +13,15 @@ the agent and code conventions; its "On Cloud" section covers working on
 this app there, and "Test locally first" lists the checks to run before a
 push.
 
+## Look and feel
+
+Pages are built from `@viktorbarzin/ui`, the shared component library: its
+App shell, Page patterns and components, with light and dark modes. Use the
+library first, write components of your own only for the app's domain, and
+change the look only through theme variables in `src/theme.css`.
+AGENTS.md, "Pages and components come from `@viktorbarzin/ui`", has the
+rules; `bun run check` enforces them.
+
 ## Requirements
 
 Bun 1.4.3 or newer (`packageManager` in `package.json`). On the devvm,
@@ -23,12 +32,13 @@ on an older one.
 
 ## Run locally
 
-With a Postgres you can reach (a throwaway `docker run -e
-POSTGRES_PASSWORD=dev -p 127.0.0.1:5433:5432 postgres:18` works):
+With a Postgres you can reach. On the devvm, `devpg` starts a throwaway one
+with its data in RAM; elsewhere, `docker run -d --tmpfs /var/lib/postgresql
+-e POSTGRES_PASSWORD=dev -p 127.0.0.1:5433:5432 postgres:18` does the same.
 
 ```sh
 bun install
-export DATABASE_URL=postgres://postgres:dev@127.0.0.1:5433/postgres
+export DATABASE_URL=$(devpg start --image postgres:18)   # devvm; else postgres://postgres:dev@127.0.0.1:5433/postgres
 bun run build && bun run migrate          # applies drizzle/ to that database
 DEV_USER=me PORT=3100 bun run dev         # http://127.0.0.1:3100, signed in as "me"
 ```
