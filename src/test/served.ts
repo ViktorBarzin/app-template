@@ -11,10 +11,7 @@ export async function statusWhenServed(
 	const deadline = Date.now() + options.budgetMs;
 	const interval = options.intervalMs ?? 500;
 	for (;;) {
-		// Wait for the answer until the budget ends: vite's first SSR render
-		// takes about 8 s on a loaded box, and aborting it restarts it cold.
-		const left = Math.max(1000, deadline - Date.now());
-		const status = await fetch(url, { signal: AbortSignal.timeout(left) })
+		const status = await fetch(url, { signal: AbortSignal.timeout(5000) })
 			.then((r) => r.status)
 			.catch(() => 0);
 		const waiting = status === 0 || status >= 500;
