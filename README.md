@@ -23,12 +23,13 @@ on an older one.
 
 ## Run locally
 
-With a Postgres you can reach (a throwaway `docker run -e
-POSTGRES_PASSWORD=dev -p 127.0.0.1:5433:5432 postgres:18` works):
+With a Postgres you can reach. On the devvm, `devpg` starts a throwaway one
+with its data in RAM; elsewhere, `docker run -d --tmpfs /var/lib/postgresql
+-e POSTGRES_PASSWORD=dev -p 127.0.0.1:5433:5432 postgres:18` does the same.
 
 ```sh
 bun install
-export DATABASE_URL=postgres://postgres:dev@127.0.0.1:5433/postgres
+export DATABASE_URL=$(devpg start --image postgres:18)   # devvm; else postgres://postgres:dev@127.0.0.1:5433/postgres
 bun run build && bun run migrate          # applies drizzle/ to that database
 DEV_USER=me PORT=3100 bun run dev         # http://127.0.0.1:3100, signed in as "me"
 ```
@@ -39,9 +40,9 @@ DEV_USER=me PORT=3100 bun run dev         # http://127.0.0.1:3100, signed in as 
 (each test makes and drops its own database), then `bun run test:e2e`. The
 end-to-end tests need Playwright's browser, which a fresh home directory
 lacks; install it once with `bunx playwright install chromium-headless-shell`.
-If that install fails with `ENOSPC`, the temp directory is full: run it with
-`TMPDIR=/dev/shm` (AGENTS.md, "Test locally first"). The test run itself keeps
-its temp files in `/dev/shm`.
+If that install fails with `ENOSPC`, the temp directory is full: set `TMPDIR`
+to a directory under `$HOME` and run it again (AGENTS.md, "Test locally
+first").
 
 ## Off Cloud
 
@@ -50,12 +51,12 @@ To run the app on the homelab cluster without Cloud, follow
 mirror and CI, in order.
 
 This template is generated. Its source of truth is `template/` in
-[viktor/app-kit](https://forgejo.viktorbarzin.me/viktor/app-kit), where it
+[viktor/app-stack](https://forgejo.viktorbarzin.me/viktor/app-stack), where it
 builds and its HTTP and Playwright tests run against the `@viktorbarzin/*`
 packages in the same commit. `scripts/export-template.ts` there refreshes
 `viktor/app-template` after the packages are published, replacing each
 `workspace:^` range with `^<published version>` and writing `bun.lock`.
-Change the template in app-kit, not in `viktor/app-template`. Until those
+Change the template in app-stack, not in `viktor/app-template`. Until those
 packages are on Forgejo's npm registry and the export has written
 `bun.lock`, the template's own build fails at its first step with "publish
 @viktorbarzin packages first". `bunfig.toml` points the `@viktorbarzin` scope

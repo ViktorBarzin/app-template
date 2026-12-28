@@ -17,9 +17,9 @@
 			"!**/.tanstack",
 			"!**/.nitro",
 			"!**/.changeset",
-			"!**/.specify",
-			"!**/.claude/skills",
-			"!**/.agents/skills"
+			"!.specify",
+			"!.claude/skills/speckit-*",
+			"!.agents/skills/speckit-*"
 		]
 	},
 	"formatter": {
