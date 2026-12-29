@@ -16,9 +16,9 @@ import { RouteError } from "#/components/route-error";
 import { getAccessStatus, getAdminOverview } from "#/server/access.functions";
 
 /**
- * The admin home: admins only (on Cloud, the Project owner). The admin check
- * runs inside getAdminOverview; a non-admin sees its "admins only" error.
- * Put the app's admin-only tools here.
+ * The admin home: admins only (the app's admins group; on Cloud the owner is
+ * in it, and behind Cloud's edge only the owner is an admin). The admin check runs inside getAdminOverview; a non-admin sees its
+ * "admins only" error. Put the app's admin-only tools here.
  */
 export const Route = createFileRoute("/admin/")({
 	loader: async () => {
@@ -43,12 +43,21 @@ function AdminPage() {
 				description={`Signed in to ${app.displayName} as ${overview.username}.`}
 			/>
 			<div className="flex flex-col gap-4 p-4 md:p-6">
-				{status.cloud ? (
+				{status.edge ? (
 					<Card>
 						<CardHeader>
 							<CardDescription data-testid="cloud-access">
 								Who may use this app is set in Cloud, with the app's access
 								setting.
+							</CardDescription>
+						</CardHeader>
+					</Card>
+				) : status.signup !== "request" ? (
+					<Card>
+						<CardHeader>
+							<CardDescription data-testid="invite-access">
+								People get in when they are invited: on Cloud with{" "}
+								<code>cloud invite</code> or the App's Members tab.
 							</CardDescription>
 						</CardHeader>
 					</Card>
